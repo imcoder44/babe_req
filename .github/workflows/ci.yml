@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-check:
+    name: Repository Foundation Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Verify Python
+        run: python --version
+
+      - name: Check required repository files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          required_files = [
+              "README.md",
+              ".gitignore",
+              ".env.example",
+              "LICENSE",
+              "CONTRIBUTING.md",
+              ".github/PULL_REQUEST_TEMPLATE.md",
+              ".github/ISSUE_TEMPLATE/bug_report.yml",
+              ".github/ISSUE_TEMPLATE/feature_request.yml",
+          ]
+
+          missing = [
+              file for file in required_files
+              if not Path(file).is_file()
+          ]
+
+          if missing:
+              raise SystemExit(
+                  f"Missing required files: {', '.join(missing)}"
+              )
+
+          print("Repository foundation check passed.")
+          PY
