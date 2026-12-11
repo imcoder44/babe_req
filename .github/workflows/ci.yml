@@ -89,7 +89,7 @@ jobs:
         run: uv run --locked ruff format --check .
 
       - name: Mypy type check
-        run: uv run --locked mypy --config-file pyproject.toml backend/app
+        run: uv run --locked mypy --config-file pyproject.toml backend/app backend/tests
 
       - name: Pytest
         run: uv run --locked pytest -v
