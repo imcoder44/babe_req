@@ -55,3 +55,41 @@ jobs:
 
           print("Repository foundation check passed.")
           PY
+
+  backend-quality:
+    name: Backend Quality Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Verify Python and uv
+        run: |
+          python --version
+          uv --version
+
+      - name: Install locked dependencies
+        run: uv sync --all-packages --all-groups --locked
+
+      - name: Ruff lint
+        run: uv run --locked ruff check .
+
+      - name: Ruff format check
+        run: uv run --locked ruff format --check .
+
+      - name: Mypy type check
+        run: uv run --locked mypy --config-file pyproject.toml backend/app
+
+      - name: Pytest
+        run: uv run --locked pytest -v
